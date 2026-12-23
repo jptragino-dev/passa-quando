@@ -131,6 +131,8 @@ def espera(viagem: str, parada: str, con: Con):
     medidos = metricas.intervalos(passagens, buracos(con, desde))
     prometidos = dict(con.execute(select(banco.intervalos.c.hora, banco.intervalos.c.segundos).where(
         banco.intervalos.c.viagem_id == viagem)).all())
+    if con.scalar(select(V.dias).where(V.id == viagem))[agora.weekday()] == "0":
+        prometidos = {}  # a linha não roda neste dia da semana
     reais = metricas.por_hora(medidos, metricas.tipo_de_dia(agora.date()))
 
     recentes = [v for q, v in medidos if q > agora.timestamp() - 3 * 3600]

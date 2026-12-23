@@ -1,6 +1,8 @@
 import httpx
 import pytest
 
+from passaquando import banco
+
 
 def test_busca_ignora_metro_e_acha_pelo_destino(cliente):
     assert [v["id"] for v in cliente.get("/api/linhas", params={"busca": "bairro"}).json()] == ["100-10-0"]
@@ -19,6 +21,18 @@ def test_espera_mostra_que_o_real_passa_do_prometido(cliente):
     assert dados["prometido"] == 600
     medidas = [h["real"] for h in dados["por_hora"] if h["real"]]
     assert len(medidas) == 24 and sum(medidas) / 24 > 600
+
+
+def test_sem_promessa_no_dia_em_que_a_linha_nao_roda(cliente, motor):
+    def rodar(dias):
+        with motor.begin() as con:
+            con.execute(banco.viagens.update().values(dias=dias))
+    rodar("0000000")
+    try:
+        dados = cliente.get("/api/espera", params={"viagem": "100-10-0", "parada": "3"}).json()
+    finally:
+        rodar("1111111")
+    assert dados["prometido"] is None and not any(h["prometido"] for h in dados["por_hora"])
 
 
 def test_espera_continua_no_ar_sem_a_sptrans(cliente, monkeypatch):
