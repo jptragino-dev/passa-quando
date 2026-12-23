@@ -1,0 +1,42 @@
+x-app: &app
+  build: .
+  environment:
+    DATABASE_URL: postgresql://passaquando:passaquando@banco:5432/passaquando
+    SPTRANS_TOKEN: ${SPTRANS_TOKEN:-}
+    LINHAS: ${LINHAS:-178L-10,971D-10,4491-10,8030-10,875A-10,715M-10}
+
+services:
+  banco:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: passaquando
+      POSTGRES_PASSWORD: passaquando
+      POSTGRES_DB: passaquando
+    volumes: [dados:/var/lib/postgresql/data]
+    healthcheck:
+      test: pg_isready -U passaquando
+      interval: 3s
+      retries: 20
+
+  horarios:
+    <<: *app
+    command: python -m passaquando.gtfs
+    depends_on:
+      banco: { condition: service_healthy }
+
+  coletor:
+    <<: *app
+    command: python -m passaquando.coletor
+    restart: unless-stopped
+    depends_on:
+      horarios: { condition: service_completed_successfully }
+
+  site:
+    <<: *app
+    ports: ["8000:8000"]
+    restart: unless-stopped
+    depends_on:
+      horarios: { condition: service_completed_successfully }
+
+volumes:
+  dados:

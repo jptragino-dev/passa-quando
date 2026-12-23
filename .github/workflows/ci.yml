@@ -1,0 +1,66 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        banco: [sqlite, postgres]
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: teste
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 3s --health-retries 20
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e . pytest ruff
+      - run: ruff check .
+      - if: matrix.banco == 'postgres'
+        run: echo "DATABASE_URL=postgresql://postgres:teste@localhost:5432/postgres" >> "$GITHUB_ENV"
+      - run: pytest -q
+
+  site:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build site coletor
+      - name: O site responde com dados
+        run: |
+          for i in $(seq 40); do
+            curl -fs localhost:8000/api/estado | grep -q '"ultima_coleta":[0-9]' && break
+            sleep 5
+          done
+          curl -fs localhost:8000/ | grep -q "Passa Quando"
+          curl -fs "localhost:8000/api/linhas?busca=178L" | grep -q "178L-10"
+          curl -fs localhost:8000/api/estado | grep '"ultima_coleta":[0-9]'
+      - if: failure()
+        run: docker compose logs
