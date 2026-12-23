@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "node --test tests/",
+    "test": "node --test \"tests/*.test.ts\"",
     "build:demo": "tsc -b && vite build --mode demo --base /passa-quando/"
   },
   "dependencies": {
