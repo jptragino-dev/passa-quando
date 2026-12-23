@@ -2,6 +2,8 @@ import { useDeferredValue, useState } from 'react'
 import { caminho, useApi, type Perto, type Viagem } from './api'
 import { textoSobre } from './formato'
 
+const DEMO = import.meta.env.VITE_DEMO
+
 type Escolher = (viagem: string, parada?: string) => void
 
 function ItemLinha({ viagem, aoEscolher }: { viagem: Viagem; aoEscolher: () => void }) {
@@ -42,7 +44,7 @@ export function Busca({ escolher }: { escolher: Escolher }) {
         onChange={(e) => setTexto(e.target.value)} />
       <button type="button" className="secundario" onClick={localizar}>Ver pontos perto de mim</button>
       {aviso && <p role="status">{aviso}</p>}
-      {perto.dados?.length === 0 && <p role="status">Nenhum ponto de ônibus municipal a menos de 600 m de você.</p>}
+      {perto.dados?.length === 0 && <p role="status">{DEMO ? 'Nenhum ponto das linhas da demonstração' : 'Nenhum ponto de ônibus municipal'} a menos de 600 m de você.</p>}
 
       {!busca && perto.dados?.map((p) => (
         <section key={p.id}>
@@ -56,7 +58,7 @@ export function Busca({ escolher }: { escolher: Escolher }) {
       <section>
         <h2>{busca ? 'Linhas encontradas' : 'Linhas com histórico de espera'}</h2>
         {linhas.erro && <p role="alert">Não deu para carregar as linhas. Confira sua internet e recarregue a página.</p>}
-        {linhas.dados?.length === 0 && <p>Nenhuma linha com “{busca}”. Tente só o número, como 971D.</p>}
+        {linhas.dados?.length === 0 && <p>Nenhuma linha com “{busca}”. {DEMO ? 'A demonstração tem 6 linhas. Apague a busca para ver todas.' : 'Tente só o número, como 971D.'}</p>}
         <ul className="lista-linhas">
           {linhas.dados?.map((v) => <ItemLinha key={v.id} viagem={v} aoEscolher={() => escolher(v.id)} />)}
         </ul>

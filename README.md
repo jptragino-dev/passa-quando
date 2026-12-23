@@ -4,6 +4,8 @@
 
 **Quanto tempo prometem, quanto tempo leva de verdade e que horas sair de casa** para pegar o ônibus em São Paulo.
 
+🌐 **[Abrir a demonstração](https://jptragino-dev.github.io/passa-quando/)**, com 6 linhas e ônibus simulados.
+
 ![Letreiro de LED com o tempo até o próximo ônibus, ao lado do gráfico de intervalo prometido e real](docs/site.png)
 
 > **Os números da imagem são simulados.** Sem um token da SPTrans, o projeto roda em modo de demonstração:
@@ -69,6 +71,11 @@ uvicorn passaquando.api:app      # em outro terminal
 </details>
 
 Testes: `cd backend && pip install pytest && pytest`. O CI roda tudo em SQLite e em PostgreSQL e sobe o Docker completo.
+
+## Demonstração no GitHub Pages
+
+O GitHub Pages não roda servidor. Lá, [`demo.ts`](frontend/src/demo.ts) responde no lugar da API, com as mesmas regras e os dados
+oficiais de 6 linhas. Para atualizar esses dados depois de importar a tabela: `python -m passaquando.exportar_demo`.
 
 ## Limitações
 

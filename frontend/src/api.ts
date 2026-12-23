@@ -22,6 +22,13 @@ export type Estado = { demonstracao: boolean; ultima_coleta: number | null }
 export const caminho = (rota: string, parametros: Record<string, string>) =>
   `/api/${rota}?${new URLSearchParams(parametros)}`
 
+async function pedir(url: string, signal: AbortSignal): Promise<unknown> {
+  if (import.meta.env.VITE_DEMO) return (await import('./demo')).responder(url)
+  const r = await fetch(url, { signal })
+  if (!r.ok) throw new Error(String(r.status))
+  return r.json()
+}
+
 type Resposta<T> = { url: string | null; dados?: T; erro?: boolean }
 
 /** Busca `url` e repete a cada `repetir` ms. Mantém o último dado se uma repetição falhar. */
@@ -32,10 +39,8 @@ export function useApi<T>(url: string | null, repetir = 0) {
     const controle = new AbortController()
     const buscar = async () => {
       try {
-        const r = await fetch(url, { signal: controle.signal })
-        if (!r.ok) throw new Error(String(r.status))
-        const dados: T = await r.json()
-        definir({ url, dados })
+        const dados = (await pedir(url, controle.signal)) as T
+        if (!controle.signal.aborted) definir({ url, dados })
       } catch {
         if (!controle.signal.aborted)
           definir((antes) => ({ url, erro: true, dados: antes.url === url ? antes.dados : undefined }))

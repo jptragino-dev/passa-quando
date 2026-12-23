@@ -51,7 +51,7 @@ export default function App() {
   return (
     <div className="pagina" style={{ '--linha': cor, '--sobre-linha': textoSobre(cor) } as CSSProperties}>
       <header className="frente">
-        <h1><a href="/" onClick={(e) => { e.preventDefault(); ir() }}>Passa Quando?</a></h1>
+        <h1><a href={import.meta.env.BASE_URL} onClick={(e) => { e.preventDefault(); ir() }}>Passa Quando?</a></h1>
         <Letreiro leitura={leitura} linhas={viagem
           ? [{ texto: `${viagem.linha} ${viagem.destino.toUpperCase()}`, altura: 10 }, { texto: grande, altura: 21 }]
           : [{ texto: grande, altura: 10 }]} />
